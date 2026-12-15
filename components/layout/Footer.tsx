@@ -201,14 +201,16 @@ export default function Footer() {
 
           {/* Developer Credit */}
           <div className="mt-2">
-            Website Designed & Developed by{" "}
-            <a
-  href="https://wa.me/2349074618047"
+            Powered by{" "}
+  <a
+  href="https://mayeretech-portfolio.vercel.app/"
   target="_blank"
   rel="noopener noreferrer"
   className="text-white fw-semibold text-decoration-none"
-  title="Contact MAYERETECH on WhatsApp"
+  title="Visit MAYERETECH Portfolio"
 >
+  
+
   MAYERETECH
 </a>
    </div>

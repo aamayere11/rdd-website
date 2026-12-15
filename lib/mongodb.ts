@@ -1,3 +1,4 @@
+
 import { MongoClient } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
@@ -7,19 +8,16 @@ if (!uri) {
 }
 
 const options = {
-  family: 4,
-  serverSelectionTimeoutMS: 15000,
-  connectTimeoutMS: 15000,
-  tls: true,
+  serverSelectionTimeoutMS: 30000,
+  connectTimeoutMS: 30000,
+  maxPoolSize: 10,
 };
 
 let client: MongoClient;
 let clientPromise: Promise<MongoClient>;
 
 declare global {
-  var _mongoClientPromise:
-    | Promise<MongoClient>
-    | undefined;
+  var _mongoClientPromise: Promise<MongoClient> | undefined;
 }
 
 if (process.env.NODE_ENV === "development") {
