@@ -30,7 +30,7 @@ export default function AdminPublicationsPage() {
 
   const [loadingPublications, setLoadingPublications] =
     useState(true);
-
+const [deletingId, setDeletingId] = useState("");
   // ==========================================
   // GET PUBLICATIONS
   // ==========================================
@@ -233,7 +233,51 @@ export default function AdminPublicationsPage() {
       setLoading(false);
     }
   }
+async function handleDelete(id: string) {
+  alert("Delete button clicked. ID: " + id);
 
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this publication?"
+  );
+
+  if (!confirmed) return;
+
+  setDeletingId(id);
+  setMessage("");
+
+  try {
+    const response = await fetch(
+      "/api/publications",
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ id }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.message || "Failed to delete publication"
+      );
+    }
+
+    setMessage("Publication deleted successfully!");
+
+    await fetchPublications();
+  } catch (error) {
+    setMessage(
+      error instanceof Error
+        ? error.message
+        : "Something went wrong."
+    );
+  } finally {
+    setDeletingId("");
+  }
+}
   // ==========================================
   // PAGE
   // ==========================================
@@ -490,16 +534,25 @@ export default function AdminPublicationsPage() {
                         <p className="text-muted">
                           {item.description}
                         </p>
+<a
+  href={item.pdf}
+  target="_blank"
+  rel="noopener noreferrer"
+  className="btn btn-outline-success mt-auto mb-2"
+>
+  View PDF
+</a>
 
-                        <a
-                          href={item.pdf}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn btn-outline-success mt-auto"
-                        >
-                          View PDF
-                        </a>
-
+<button
+  type="button"
+  className="btn btn-danger"
+  onClick={() => handleDelete(item._id)}
+  disabled={deletingId === item._id}
+>
+  {deletingId === item._id
+    ? "Deleting..."
+    : "Delete Publication"}
+</button>
                       </div>
 
                     </div>
