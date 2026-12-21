@@ -1,4 +1,6 @@
+
 import { NextResponse } from "next/server";
+import { createAdminSessionToken } from "@/lib/adminAuth";
 
 export async function POST(request: Request) {
   try {
@@ -17,7 +19,12 @@ export async function POST(request: Request) {
       );
     }
 
-    if (email !== adminEmail || password !== adminPassword) {
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      email.trim().toLowerCase() !== adminEmail.trim().toLowerCase() ||
+      password !== adminPassword
+    ) {
       return NextResponse.json(
         {
           success: false,
@@ -27,17 +34,19 @@ export async function POST(request: Request) {
       );
     }
 
+    const sessionToken = createAdminSessionToken();
+
     const response = NextResponse.json({
       success: true,
       message: "Login successful",
     });
 
-    response.cookies.set("admin_session", "authenticated", {
+    response.cookies.set("admin_session", sessionToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24,
+      maxAge: 60 * 60 * 8,
     });
 
     return response;

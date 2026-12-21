@@ -1,24 +1,49 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+
+type NewsItem = {
+  _id: string;
+  title: string;
+  content: string;
+  image: string;
+  createdAt: string;
+};
+
 export default function NewsPage() {
-  const news = [
-    {
-      title: "RDD Strengthens Research and Policy Support",
-      date: "10 August 2026",
-      category: "Directorate News",
-      text: "The Research & Documentation Directorate continues to strengthen research, policy analysis and strategic support for effective governance in Kano State.",
-    },
-    {
-      title: "Directorate Reviews Strategic Research Activities",
-      date: "05 August 2026",
-      category: "Activities",
-      text: "The Directorate reviews ongoing research activities and documentation processes to improve the quality of information available for decision-making.",
-    },
-    {
-      title: "New Documentation Initiative Launched",
-      date: "28 July 2026",
-      category: "Announcement",
-      text: "A new initiative aimed at improving the preservation and management of official government records has been introduced.",
-    },
-  ];
+  const [news, setNews] = useState<NewsItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchNews() {
+      try {
+        const response = await fetch("/api/news", {
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to load news");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid news response");
+        }
+
+        setNews(data);
+      } catch (err) {
+        console.error("News loading error:", err);
+        setError("Unable to load news at the moment.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchNews();
+  }, []);
 
   return (
     <main>
@@ -39,37 +64,82 @@ export default function NewsPage() {
       {/* News */}
       <section className="py-5">
         <div className="container">
-          <div className="row g-4">
-            {news.map((item, index) => (
-              <div className="col-md-6 col-lg-4" key={index}>
-                <article className="card h-100 border-0 shadow-sm">
-                  <div className="card-body p-4">
-                    <div className="d-flex justify-content-between align-items-center mb-3">
-                      <span className="badge bg-rdd-green">
-                        {item.category}
-                      </span>
 
-                      <small className="text-muted">
-                        {item.date}
-                      </small>
+          {loading && (
+            <div className="text-center py-5">
+              <div className="spinner-border text-success" role="status">
+                <span className="visually-hidden">Loading...</span>
+              </div>
+              <p className="text-muted mt-3">Loading latest news...</p>
+            </div>
+          )}
+
+          {error && (
+            <div className="alert alert-danger text-center">
+              {error}
+            </div>
+          )}
+
+          {!loading && !error && news.length === 0 && (
+            <div className="text-center py-5">
+              <h4>No News Available</h4>
+              <p className="text-muted">
+                Please check back later for updates.
+              </p>
+            </div>
+          )}
+
+          {!loading && !error && news.length > 0 && (
+            <div className="row g-4">
+              {news.map((item) => (
+                <div className="col-md-6 col-lg-4" key={item._id}>
+                  <article className="card h-100 border-0 shadow-sm overflow-hidden">
+
+                    {item.image && (
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="w-100"
+                        style={{
+                          height: "220px",
+                          objectFit: "cover",
+                        }}
+                      />
+                    )}
+
+                    <div className="card-body p-4">
+                      <div className="d-flex justify-content-between align-items-center mb-3">
+                        <span className="badge bg-rdd-green">
+                          Directorate News
+                        </span>
+
+                        <small className="text-muted">
+                          {new Date(item.createdAt).toLocaleDateString(
+                            "en-GB",
+                            {
+                              day: "numeric",
+                              month: "long",
+                              year: "numeric",
+                            }
+                          )}
+                        </small>
+                      </div>
+
+                      <h4 className="fw-bold mb-3">
+                        {item.title}
+                      </h4>
+
+                      <p className="text-muted">
+                        {item.content}
+                      </p>
                     </div>
 
-                    <h4 className="fw-bold mb-3">
-                      {item.title}
-                    </h4>
+                  </article>
+                </div>
+              ))}
+            </div>
+          )}
 
-                    <p className="text-muted">
-                      {item.text}
-                    </p>
-
-                    <button className="btn btn-rdd mt-2">
-                      Read More
-                    </button>
-                  </div>
-                </article>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
     </main>
